@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zubi Merge</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        #game-container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        canvas {
+            border: 2px solid #333;
+            background-color: #ccc;
+        }
+
+        #score-container {
+            display: flex;
+            justify-content: space-between;
+            width: 402px;
+            margin-top: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        #tools-container {
+            display: flex;
+            justify-content: space-between;
+            width: 402px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        #mission-container {
+            margin-top: 10px;
+            font-size: 1em;
+        }
+        
+        #mission-container div {
+            padding-bottom: 5px;
+        }
+
+        #message {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #d9534f;
+        }
+        
+        #how-to-play-text, #lucky-wheel-container {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        #how-to-play-text h2, #lucky-wheel-container h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        #how-to-play-text p, #how-to-play-text ul {
+            font-size: 0.9em;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        #swap-input-container, #mission-input-container {
+            margin-top: 10px;
+            font-size: 1em;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .input-group input {
+            width: 50px;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        #timer-container {
+            margin-top: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+        
+        #coin-container {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .button-group {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            transition: background-color 0.3s;
+        }
+
+        #restart-button {
+            background-color: #5cb85c;
+        }
+
+        #restart-button:hover {
+            background-color: #4cae4c;
+        }
+
+        #eliminate-button {
+            background-color: #d9534f;
+        }
+
+        #eliminate-button:hover {
+            background-color: #c9302c;
+        }
+
+        #leaderboard-button {
+            background-color: #5bc0de;
+        }
+
+        #leaderboard-button:hover {
+            background-color: #31b0d5;
+        }
+
+        #buy-swap-button {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        #buy-swap-button:hover {
+            background-color: #e0a800;
+        }
+
+        #revive-swap-button {
+            background-color: #d2a8ff;
+            color: black;
+        }
+
+        #revive-swap-button:hover {
+            background-color: #c091f0;
+        }
+        
+        #share-button {
+            background-color: #007bff;
+        }
+
+        #share-button:hover {
+            background-color: #0056b3;
+        }
+        
+        #save-score-button {
+            background-color: #28a745;
+        }
+
+        #save-score-button:hover {
+            background-color: #218838;
+        }
+
+        #how-to-play-button {
+            background-color: #777;
+        }
+
+        #how-to-play-button:hover {
+            background-color: #555;
+        }
+
+        #reward-ad-button {
+            background-color: #8A2BE2;
+        }
+
+        #reward-ad-button:hover {
+            background-color: #6A1EB3;
+        }
+
+        #spin-button, #close-lucky-wheel {
+            margin-top: 20px;
+        }
+
+        #spin-button {
+            background-color: #FF5733;
+        }
+
+        #spin-button:hover {
+            background-color: #E64C2E;
+        }
+
+        #lucky-wheel-canvas {
+            background-color: #f9f9f9;
+            border-radius: 50%;
+            border: 5px solid #333;
+        }
+
+        #lucky-wheel-countdown {
+            font-size: 1.2em;
+            color: #ffeb3b;
+            margin-top: 10px;
+        }
+
+        #leaderboard-container {
+            display: none;
+            margin-top: 20px;
+            width: 402px;
+            text-align: left;
+        }
+
+        #leaderboard-container h2 {
+            text-align: center;
+        }
+
+        #leaderboard-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #leaderboard-list li {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Zubi Merge</h1>
+        <div id="score-container">
+            <div>Current Score: <span id="current-score">0</span></div>
+            <div>Swaps: <span id="swaps-left">3</span></div>
+        </div>
+        <div id="coin-container">
+            Coins: <span id="coins-earned">0</span></div>
+        <div class="input-group">
+            <div id="swap-input-container">
+                Set Swaps: <input type="number" id="swaps-input" value="5" min="1" max="100">
+            </div>
+            <div id="mission-input-container">
+                Set Missions: <input type="number" id="mission-input" value="1" min="1" max="5">
+            </div>
+        </div>
+        <div id="tools-container">
+            <button id="eliminate-button">Eliminate</button>
+            <button id="buy-swap-button">Buy Swap (5 coins)</button>
+            <button id="revive-swap-button">Revive Swap (10 coins)</button>
+            <button id="reward-ad-button">Reward Ad (20 coins)</button>
+        </div>
+        <div id="mission-container">
+            Daily Mission:
+        </div>
+        <div id="timer-container">
+            Next Reset In: <span id="countdown-timer"></span>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <p id="message"></p>
+        <div class="button-group">
+            <button id="restart-button">Start New Game</button>
+            <button id="how-to-play-button">How to Play</button>
+            <button id="spin-wheel-button">Spin the Wheel</button>
+        </div>
+    </div>
+
+    <div id="how-to-play-text">
+        <h2>How to Play Zubi Merge</h2>
+        <p>Your goal is to merge tiles with the same Zubi Code to score points and earn coins. The game resets daily, offering new missions and a fresh set of swaps.</p>
+        
+        <h3>Core Gameplay:</h3>
+        <ul>
+            <li><strong>Merging:</strong> Click and swap adjacent tiles with the same Zubi Code to merge them. A merge occurs when 3 or more identical tiles are in a row or column. They will combine into a single, higher-value tile, and you'll earn points and coins.</li>
+            <li><strong>Scoring:</strong> Points are earned from merged tiles. Coins are a secondary currency used to buy special actions.</li>
+            <li><strong>Creating Tiles:</strong> You can click on any empty square to create a new tile with the highest Zubi Code currently on the board. This costs nothing and is a great way to complete missions!</li>
+            <li><strong>Daily Reset:</strong> The game, including swaps, missions, and coins, resets every 24 hours.</li>
+        </ul>
+
+        <h3>Tools:</h3>
+        <ul>
+            <li><strong>Swaps:</strong> You start with a limited number of swaps each day. Use them wisely!</li>
+            <li><strong>Eliminate:</strong> Use this tool to remove a single tile from the board. It costs 1 swap.</li>
+            <li><strong>Buy Swap:</strong> Spend 5 coins to get an extra swap.</li>
+            <li><strong>Revive Swap:</strong> If you're stuck, spend 10 coins to remove a random tile on the board and gain 1 swap back.</li>
+            <li><strong>Reward Ad:</strong> Click this to get 20 free coins!</li>
+        </ul>
+
+        <button id="close-how-to-play">Close</button>
+    </div>
+
+    <div id="lucky-wheel-container">
+        <h2>Lucky Wheel</h2>
+        <canvas id="lucky-wheel-canvas" width="400" height="400"></canvas>
+        <button id="spin-button">Spin</button>
+        <div id="lucky-wheel-countdown"></div>
+        <button id="close-lucky-wheel">Close</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('current-score');
+        const swapsElement = document.getElementById('swaps-left');
+        const swapsInputElement = document.getElementById('swaps-input');
+        const missionInputElement = document.getElementById('mission-input');
+        const messageElement = document.getElementById('message');
+        const restartButton = document.getElementById('restart-button');
+        const eliminateButton = document.getElementById('eliminate-button');
+        const buySwapButton = document.getElementById('buy-swap-button');
+        const reviveSwapButton = document.getElementById('revive-swap-button');
+        const howToPlayButton = document.getElementById('how-to-play-button');
+        const rewardAdButton = document.getElementById('reward-ad-button');
+        const howToPlayText = document.getElementById('how-to-play-text');
+        const closeHowToPlayButton = document.getElementById('close-how-to-play');
+        const missionContainer = document.getElementById('mission-container');
+        const countdownTimerElement = document.getElementById('countdown-timer');
+        const coinsElement = document.getElementById('coins-earned');
+
+        // Lucky Wheel elements
+        const spinWheelButton = document.getElementById('spin-wheel-button');
+        const luckyWheelContainer = document.getElementById('lucky-wheel-container');
+        const luckyWheelCanvas = document.getElementById('lucky-wheel-canvas');
+        const spinButton = document.getElementById('spin-button');
+        const closeLuckyWheelButton = document.getElementById('close-lucky-wheel');
+        const luckyWheelCountdown = document.getElementById('lucky-wheel-countdown');
+        const wheelCtx = luckyWheelCanvas.getContext('2d');
+        const wheelCenter = luckyWheelCanvas.width / 2;
+        const wheelRadius = luckyWheelCanvas.width / 2 - 20;
+        let rotation = 0;
+        let spinning = false;
+        let lastSpinTime = 0;
+        const spinCooldown = 30000; // 30 seconds
+
+        const GRID_SIZE = 4;
+        const TILE_SIZE = canvas.width / GRID_SIZE;
+        const FONT_SIZE_NUMBER = TILE_SIZE / 2;
+        const FONT_SIZE_TEXT = TILE_SIZE / 6;
+        let grid = [];
+        let score = 0;
+        let swaps = 3;
+        let coins = 0;
+        let gameOver = false;
+        let selectedTile = null;
+        let eliminateMode = false;
+        let dailyMission = {};
+
+        const zubiCodes = {
+            '0': 'Happening', '1': 'How', '2': 'Zubi', '3': 'Baby', '4': 'Whatley',
+            '5': 'Are', '6': 'You', '7': 'Hello', '8': 'What', '9': 'Is',
+            '10': 'Goodbye', '20': 'Daylist', '25': 'Sorry', '30': 'Maths',
+            '40': 'Stop', '43': 'Wow', '44': 'With', '45': 'Counting',
+            '46': 'By', '47': 'Playtime', '48': 'Number', '49': 'Bed',
+            '50': 'Go', '51': 'Dont', '59': 'Cuddles', '71': 'Or',
+            '72': 'Yes', '73': 'No', '74': 'Why', '75': 'Please',
+            '76': 'Calculator', '77': 'Countdown', '78': 'Count',
+            '79': 'Down', '80': 'Up', '81': 'Can', '82': 'We',
+            '83': 'Do', '84': 'That', '85': 'It\'s', '86': 'To',
+            '87': 'Some', '88': 'Now', '89': 'My', '90': 'School',
+            '91': 'Not', '92': 'Finished', '93': 'Code', '94': 'Talking',
+            '95': 'In', '96': 'Circles', '97': 'Know', '98': 'Triangles',
+            '99': 'Timer', '100': 'Love', '189': 'Mummy'
+        };
+
+        const wheelSegments = [
+            { text: '10 Coins', color: '#FFD700', type: 'coins', value: 10 },
+            { text: 'Double Block', color: '#FF5733', type: 'double', value: 0 },
+            { text: '20 Coins', color: '#FFB900', type: 'coins', value: 20 },
+            { text: 'Free Swap', color: '#5cb85c', type: 'swap', value: 1 },
+            { text: 'Free Eliminate', color: '#d9534f', type: 'eliminate', value: 1 }
+        ];
+
+        function getTileColor(value) {
+            const colors = {
+                0: '#EEE4DA', 1: '#EDE0C8', 2: '#F2B179', 3: '#F59563', 4: '#F67C5F',
+                5: '#F65E3B', 6: '#EDCF72', 7: '#EDCC61', 8: '#EDC850', 9: '#EDC53F',
+                10: '#EDC22E', 20: '#F2B179', 25: '#F59563', 30: '#F67C5F', 40: '#F65E3B',
+                43: '#EDCF72', 44: '#EDCC61', 45: '#EDC850', 46: '#EDC53F', 47: '#EDC22E',
+                48: '#EDC22E', 49: '#EDC22E', 50: '#F65E3B', 51: '#F65E3B', 59: '#EDCF72',
+                71: '#EDCC61', 72: '#EDC850', 73: '#EDC53F', 74: '#EDC22E', 75: '#F2B179',
+                76: '#F59563', 77: '#F67C5F', 78: '#F65E3B', 79: '#EDCF72', 80: '#EDCC61',
+                81: '#EDC850', 82: '#EDC53F', 83: '#EDC22E', 84: '#F2B179', 85: '#F59563',
+                86: '#F67C5F', 87: '#F65E3B', 88: '#EDCF72', 89: '#EDCC61', 90: '#EDC850',
+                91: '#EDC53F', 92: '#EDC22E', 93: '#F2B179', 94: '#F59563', 95: '#F67C5F',
+                96: '#F65E3B', 97: '#EDCF72', 98: '#EDCC61', 99: '#EDC850', 100: '#EDC53F',
+                189: '#EDC22E'
+            };
+            return colors[value] || '#888';
+        }
+
+        function getFontColor(value) {
+            return value > 4 ? '#f9f6f2' : '#776e65';
+        }
+
+        function generateDailyMission() {
+            const lastMission = JSON.parse(localStorage.getItem('zubiMission'));
+            const today = new Date().toDateString();
+            const maxMissions = parseInt(missionInputElement.value) || 1;
+
+            if (lastMission && lastMission.date === today) {
+                dailyMission = lastMission;
+            } else {
+                const missionCodes = [10, 20, 25, 30, 40, 43, 44, 45, 46, 47, 48, 49, 50, 51, 59, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100];
+                
+                let missions = [];
+                for (let i = 0; i < maxMissions; i++) {
+                    const type = Math.random() < 0.5 ? 'merge' : 'create';
+                    const targetCode = missionCodes[Math.floor(Math.random() * missionCodes.length)];
+                    if (type === 'merge') {
+                        const mergeCount = Math.floor(Math.random() * 3) + 1;
+                        missions.push({ type: 'merge', target: targetCode, count: mergeCount, current: 0, completed: false });
+                    } else {
+                        missions.push({ type: 'create', target: targetCode, completed: false });
+                    }
+                }
+
+                dailyMission = {
+                    date: today,
+                    goals: missions
+                };
+                localStorage.setItem('zubiMission', JSON.stringify(dailyMission));
+            }
+            updateMissionDisplay();
+        }
+
+        function updateMissionDisplay() {
+            missionContainer.innerHTML = 'Daily Mission:';
+            dailyMission.goals.forEach((goal, index) => {
+                const div = document.createElement('div');
+                if (goal.type === 'merge') {
+                    div.textContent = `Merge Zubi Code ${goal.target} (${zubiCodes[goal.target]}) ${goal.current}/${goal.count} times`;
+                } else {
+                    div.textContent = `Create Zubi Code ${goal.target} (${zubiCodes[goal.target]}) - ${goal.completed ? 'Complete' : 'Incomplete'}`;
+                }
+                if (goal.completed) {
+                    div.style.color = '#5cb85c';
+                }
+                missionContainer.appendChild(div);
+            });
+        }
+        
+        function checkMissionCompletion() {
+            dailyMission.goals.forEach(goal => {
+                if (goal.type === 'merge' && goal.current >= goal.count && !goal.completed) {
+                    goal.completed = true;
+                    messageElement.textContent = `Mission Goal Complete! You merged ${goal.target} ${goal.count} times.`;
+                }
+            });
+            updateMissionDisplay();
+            localStorage.setItem('zubiMission', JSON.stringify(dailyMission));
+        }
+
+        function init() {
+            grid = [];
+            for (let i = 0; i < GRID_SIZE; i++) {
+                grid[i] = [];
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    grid[i][j] = 0;
+                }
+            }
+            score = 0;
+            coins = 0;
+            gameOver = false;
+            selectedTile = null;
+            eliminateMode = false;
+            messageElement.textContent = '';
+            
+            checkAndSetValues();
+            
+            updateScore();
+            updateCoins();
+            addRandomTile();
+            addRandomTile();
+            drawGrid();
+            generateDailyMission();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedScore = urlParams.get('score');
+            if (sharedScore) {
+                messageElement.textContent = `Someone shared their score with you! They scored ${sharedScore} points!`;
+            }
+        }
+        
+        function checkAndSetValues() {
+            const today = new Date().toDateString();
+
+            const savedSwaps = JSON.parse(localStorage.getItem('zubiSwaps'));
+            if (savedSwaps && savedSwaps.date === today) {
+                swaps = savedSwaps.count;
+            } else {
+                swaps = 5;
+                localStorage.setItem('zubiSwaps', JSON.stringify({
+                    date: today,
+                    count: swaps
+                }));
+            }
+            swapsInputElement.value = swaps;
+
+            const savedMissions = JSON.parse(localStorage.getItem('zubiMissionCount'));
+            if (savedMissions && savedMissions.date === today) {
+                missionInputElement.value = savedMissions.count;
+            } else {
+                missionInputElement.value = 1;
+                localStorage.setItem('zubiMissionCount', JSON.stringify({
+                    date: today,
+                    count: 1
+                }));
+            }
+        }
+
+        function updateScore() {
+            scoreElement.textContent = score;
+            swapsElement.textContent = swaps;
+        }
+
+        function updateCoins() {
+            coinsElement.textContent = coins;
+        }
+        
+        function startTimer() {
+            const now = new Date();
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            
+            const timeUntilReset = tomorrow.getTime() - now.getTime();
+            
+            let seconds = Math.floor((timeUntilReset / 1000) % 60);
+            let minutes = Math.floor((timeUntilReset / (1000 * 60)) % 60);
+            let hours = Math.floor((timeUntilReset / (1000 * 60 * 60)) % 24);
+            
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            hours = hours < 10 ? '0' + hours : hours;
+            
+            countdownTimerElement.textContent = `${hours}:${minutes}:${seconds}`;
+            
+            setTimeout(startTimer, 1000);
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    drawTile(i, j);
+                }
+            }
+            if (selectedTile) {
+                drawSelectionHighlight(selectedTile.x, selectedTile.y);
+            }
+            if (eliminateMode) {
+                drawEliminateHighlight();
+            }
+        }
+
+        function drawSelectionHighlight(x, y) {
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x * TILE_SIZE + 2.5, y * TILE_SIZE + 2.5, TILE_SIZE - 5, TILE_SIZE - 5);
+        }
+
+        function drawEliminateHighlight() {
+            ctx.strokeStyle = '#d9534f';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(2.5, 2.5, canvas.width - 5, canvas.height - 5);
+        }
+
+        function drawTile(x, y) {
+            const value = grid[y][x];
+            const codeText = zubiCodes[value.toString()] || '';
+
+            ctx.beginPath();
+            ctx.rect(x * TILE_SIZE + 2, y * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+            ctx.fillStyle = getTileColor(value);
+            ctx.fill();
+
+            if (value !== 0) {
+                ctx.fillStyle = getFontColor(value);
+                ctx.font = `bold ${FONT_SIZE_NUMBER}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(value, x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2 - FONT_SIZE_TEXT / 2);
+
+                ctx.fillStyle = getFontColor(value);
+                ctx.font = `${FONT_SIZE_TEXT}px Arial`;
+                ctx.fillText(codeText, x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2 + FONT_SIZE_NUMBER / 2 - FONT_SIZE_TEXT / 2);
+            }
+        }
+
+        function addRandomTile() {
+            const emptyTiles = [];
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    if (grid[i][j] === 0) {
+                        emptyTiles.push({ y: i, x: j });
+                    }
+                }
+            }
+
+            if (emptyTiles.length > 0) {
+                const randomTile = emptyTiles[Math.floor(Math.random() * emptyTiles.length)];
+                const randomCodeIndex = Math.floor(Math.random() * 5);
+                grid[randomTile.y][randomTile.x] = [0, 1, 2, 3, 4][randomCodeIndex];
+            } else {
+                checkGameOver();
+            }
+        }
+
+        function getLargestTileValueAndCoords() {
+            let maxVal = 0;
+            let coords = null;
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    if (grid[i][j] > maxVal) {
+                        maxVal = grid[i][j];
+                        coords = {y: i, x: j};
+                    }
+                }
+            }
+            return {value: maxVal, coords: coords};
+        }
+
+        function checkGameOver() {
+            let movesLeft = false;
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    if (grid[i][j] === 0) {
+                        movesLeft = true;
+                        break;
+                    }
+                }
+                if (movesLeft) break;
+            }
+
+            if (!movesLeft) {
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        const value = grid[i][j];
+                        if (i + 1 < GRID_SIZE && grid[i + 1][j] === value) movesLeft = true;
+                        if (j + 1 < GRID_SIZE && grid[i][j + 1] === value) movesLeft = true;
+                        if (movesLeft) break;
+                    }
+                    if (movesLeft) break;
+                }
+            }
+
+            if (!movesLeft && swaps === 0 && coins < 5) {
+                gameOver = true;
+                messageElement.textContent = 'Game Over! No more moves or tools left.';
+            }
+        }
+
+        canvas.addEventListener('click', (event) => {
+            if (gameOver) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((event.clientX - rect.left) / TILE_SIZE);
+            const y = Math.floor((event.clientY - rect.top) / TILE_SIZE);
+
+            if (eliminateMode) {
+                if (grid[y][x] !== 0) {
+                    grid[y][x] = 0;
+                    applyGravity();
+                    checkForMerges();
+                    addRandomTile();
+                    drawGrid();
+                }
+                eliminateMode = false;
+                messageElement.textContent = '';
+                updateScore();
+                drawGrid();
+            } else if (selectedTile) {
+                const tile2 = { y: y, x: x };
+                const isAdjacent = (Math.abs(selectedTile.x - tile2.x) <= 1 && selectedTile.y === tile2.y) ||
+                                   (Math.abs(selectedTile.y - tile2.y) <= 1 && selectedTile.x === tile2.x);
+
+                if (isAdjacent && swaps > 0) {
+                    const temp = grid[selectedTile.y][selectedTile.x];
+                    grid[selectedTile.y][selectedTile.x] = grid[tile2.y][tile2.x];
+                    grid[tile2.y][tile2.x] = temp;
+                    swaps--;
+                    updateScore();
+                    checkForMerges();
+                    addRandomTile();
+                    drawGrid();
+                }
+
+                selectedTile = null;
+                drawGrid();
+            } else {
+                if (grid[y][x] !== 0) {
+                    selectedTile = { y: y, x: x };
+                    drawGrid();
+                } else {
+                    const largestTile = getLargestTileValueAndCoords();
+                    if (largestTile.coords) {
+                        grid[y][x] = largestTile.value;
+                        dailyMission.goals.forEach(goal => {
+                            if (goal.type === 'create' && goal.target === largestTile.value && !goal.completed) {
+                                goal.completed = true;
+                                messageElement.textContent = `Mission Goal Complete! You created a ${goal.target} tile.`;
+                            }
+                        });
+                        checkMissionCompletion();
+                        messageElement.textContent = `A new tile with Zubi Code ${largestTile.value} has been created!`;
+                        checkForMerges();
+                        drawGrid();
+                    } else {
+                        // This case should not happen at the start, but is a fallback
+                        messageElement.textContent = 'No blocks are present to create a new tile from.';
+                    }
+                }
+            }
+        });
+
+        function applyGravity() {
+            for (let j = 0; j < GRID_SIZE; j++) {
+                let writeIndex = GRID_SIZE - 1;
+                for (let i = GRID_SIZE - 1; i >= 0; i--) {
+                    if (grid[i][j] !== 0) {
+                        grid[writeIndex][j] = grid[i][j];
+                        if (writeIndex !== i) {
+                            grid[i][j] = 0;
+                        }
+                        writeIndex--;
+                    }
+                }
+            }
+        }
+
+        function checkForMerges() {
+            let mergedThisTurn = false;
+            let somethingChanged = true;
+
+            while (somethingChanged) {
+                somethingChanged = false;
+                let potentialMerges = new Set();
+
+                // Horizontal merges
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    for (let j = 0; j < GRID_SIZE - 2; j++) {
+                        if (grid[i][j] !== 0 && grid[i][j] === grid[i][j+1] && grid[i][j] === grid[i][j+2]) {
+                            potentialMerges.add(`${i},${j}`);
+                            potentialMerges.add(`${i},${j+1}`);
+                            potentialMerges.add(`${i},${j+2}`);
+                        }
+                    }
+                }
+
+                // Vertical merges
+                for (let i = 0; i < GRID_SIZE - 2; i++) {
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        if (grid[i][j] !== 0 && grid[i][j] === grid[i+1][j] && grid[i][j] === grid[i+2][j]) {
+                            potentialMerges.add(`${i},${j}`);
+                            potentialMerges.add(`${i+1},${j}`);
+                            potentialMerges.add(`${i+2},${j}`);
+                        }
+                    }
+                }
+
+                if (potentialMerges.size > 0) {
+                    somethingChanged = true;
+                    mergedThisTurn = true;
+                    const coords = [...potentialMerges].map(s => s.split(',').map(Number));
+                    coords.forEach(([y, x]) => {
+                        score += grid[y][x];
+                        coins += Math.floor(grid[y][x] / 2);
+                        
+                        dailyMission.goals.forEach(goal => {
+                            if (goal.type === 'merge' && goal.target === grid[y][x] && goal.current < goal.count) {
+                                goal.current++;
+                            }
+                        });
+
+                        grid[y][x] = 0;
+                    });
+                    applyGravity();
+                    checkMissionCompletion();
+                }
+            }
+
+            if (mergedThisTurn) {
+                updateScore();
+                updateCoins();
+            }
+        }
+
+        // Lucky Wheel Functions
+        function drawWheel() {
+            wheelCtx.clearRect(0, 0, luckyWheelCanvas.width, luckyWheelCanvas.height);
+            wheelCtx.save();
+            wheelCtx.translate(wheelCenter, wheelCenter);
+            wheelCtx.rotate(rotation);
+
+            const arcSize = (2 * Math.PI) / wheelSegments.length;
+            wheelSegments.forEach((segment, index) => {
+                const startAngle = index * arcSize;
+                const endAngle = startAngle + arcSize;
+                wheelCtx.beginPath();
+                wheelCtx.arc(0, 0, wheelRadius, startAngle, endAngle);
+                wheelCtx.lineTo(0, 0);
+                wheelCtx.fillStyle = segment.color;
+                wheelCtx.fill();
+                wheelCtx.stroke();
+                
+                wheelCtx.save();
+                wheelCtx.rotate(startAngle + arcSize / 2);
+                wheelCtx.fillStyle = '#000';
+                wheelCtx.font = '20px Arial';
+                wheelCtx.textAlign = 'right';
+                wheelCtx.fillText(segment.text, wheelRadius - 10, 0);
+                wheelCtx.restore();
+            });
+
+            wheelCtx.restore();
+
+            // Draw pointer
+            wheelCtx.beginPath();
+            wheelCtx.fillStyle = 'red';
+            wheelCtx.moveTo(wheelCenter - 10, 10);
+            wheelCtx.lineTo(wheelCenter + 10, 10);
+            wheelCtx.lineTo(wheelCenter, 30);
+            wheelCtx.fill();
+        }
+
+        function spinWheel() {
+            if (spinning) return;
+            const now = Date.now();
+            if (now - lastSpinTime < spinCooldown) {
+                const remainingTime = Math.ceil((spinCooldown - (now - lastSpinTime)) / 1000);
+                luckyWheelCountdown.textContent = `Next spin in: ${remainingTime}s`;
+                return;
+            }
+
+            spinning = true;
+            spinButton.disabled = true;
+            luckyWheelCountdown.textContent = '';
+            
+            const totalRotations = 5 + Math.random() * 5;
+            const finalAngle = Math.random() * 360;
+            const targetRotation = (totalRotations * 360 + finalAngle) * (Math.PI / 180);
+            const duration = 3000;
+            const startTime = Date.now();
+            const startRotation = rotation;
+
+            function animateSpin() {
+                const elapsedTime = Date.now() - startTime;
+                if (elapsedTime >= duration) {
+                    spinning = false;
+                    spinButton.disabled = false;
+                    lastSpinTime = Date.now();
+                    checkWheelResult();
+                    return;
+                }
+                
+                const progress = elapsedTime / duration;
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                rotation = startRotation + (targetRotation - startRotation) * easeOut;
+                drawWheel();
+                requestAnimationFrame(animateSpin);
+            }
+            animateSpin();
+        }
+
+        function checkWheelResult() {
+            const normalizedRotation = rotation % (2 * Math.PI);
+            const segmentAngle = (2 * Math.PI) / wheelSegments.length;
+            let landedIndex = Math.floor((2 * Math.PI - normalizedRotation) / segmentAngle);
+            if (landedIndex === wheelSegments.length) landedIndex = 0;
+            
+            const reward = wheelSegments[landedIndex];
+            
+            luckyWheelContainer.style.display = 'none';
+
+            if (reward.type === 'coins') {
+                coins += reward.value;
+                updateCoins();
+                messageElement.textContent = `You won ${reward.value} coins from the lucky wheel!`;
+            } else if (reward.type === 'double') {
+                const largestTile = getLargestTileValueAndCoords();
+                if (largestTile.coords && largestTile.value !== 0) {
+                    grid[largestTile.coords.y][largestTile.coords.x] *= 2;
+                    messageElement.textContent = `The lucky wheel doubled your largest block to ${grid[largestTile.coords.y][largestTile.coords.x]}!`;
+                    drawGrid();
+                } else {
+                    messageElement.textContent = 'There were no blocks to double!';
+                }
+            } else if (reward.type === 'swap') {
+                swaps += reward.value;
+                updateScore();
+                messageElement.textContent = `You won a free swap! You now have ${swaps} swaps.`;
+            } else if (reward.type === 'eliminate') {
+                eliminateMode = true;
+                messageElement.textContent = 'You won a free eliminate! Click a tile to remove it.';
+                drawGrid();
+            }
+        }
+
+        // Event Listeners
+        restartButton.addEventListener('click', init);
+        howToPlayButton.addEventListener('click', () => {
+            howToPlayText.style.display = 'block';
+        });
+        closeHowToPlayButton.addEventListener('click', () => {
+            howToPlayText.style.display = 'none';
+        });
+        swapsInputElement.addEventListener('change', () => {
+            let newSwaps = parseInt(swapsInputElement.value);
+            if (!isNaN(newSwaps) && newSwaps >= 1 && newSwaps <= 100) {
+                swaps = newSwaps;
+                localStorage.setItem('zubiSwaps', JSON.stringify({
+                    date: new Date().toDateString(),
+                    count: swaps
+                }));
+                updateScore();
+            } else {
+                alert('Please enter a valid number between 1 and 100.');
+                swapsInputElement.value = swaps;
+            }
+        });
+        missionInputElement.addEventListener('change', () => {
+            let newMissionCount = parseInt(missionInputElement.value);
+            if (!isNaN(newMissionCount) && newMissionCount >= 1 && newMissionCount <= 5) {
+                localStorage.setItem('zubiMissionCount', JSON.stringify({
+                    date: new Date().toDateString(),
+                    count: newMissionCount
+                }));
+                generateDailyMission();
+            } else {
+                alert('Please enter a valid number between 1 and 5.');
+                missionInputElement.value = 1;
+            }
+        });
+        eliminateButton.addEventListener('click', () => {
+            if (gameOver) return;
+            if (swaps > 0) {
+                eliminateMode = true;
+                selectedTile = null;
+                messageElement.textContent = 'Eliminate mode active. Click a tile to remove it (costs 1 swap).';
+                swaps--;
+                updateScore();
+                drawGrid();
+            } else {
+                messageElement.textContent = 'No swaps left! Try buying one with coins.';
+            }
+        });
+        buySwapButton.addEventListener('click', () => {
+            if (coins >= 5) {
+                coins -= 5;
+                swaps++;
+                updateCoins();
+                updateScore();
+                messageElement.textContent = '1 swap purchased for 5 coins!';
+            } else {
+                messageElement.textContent = 'Not enough coins to buy a swap!';
+            }
+        });
+        reviveSwapButton.addEventListener('click', () => {
+            if (coins >= 10) {
+                const activeTiles = [];
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        if (grid[i][j] !== 0) {
+                            activeTiles.push({ y: i, x: j });
+                        }
+                    }
+                }
+                if (activeTiles.length > 0) {
+                    const randomTile = activeTiles[Math.floor(Math.random() * activeTiles.length)];
+                    grid[randomTile.y][randomTile.x] = 0;
+                    coins -= 10;
+                    swaps++;
+                    applyGravity();
+                    checkForMerges();
+                    updateCoins();
+                    updateScore();
+                    drawGrid();
+                    messageElement.textContent = 'One tile removed to revive a swap for 10 coins!';
+                } else {
+                    messageElement.textContent = 'Not enough tiles to remove to revive a swap.';
+                }
+            } else {
+                messageElement.textContent = 'Not enough coins to revive a swap!';
+            }
+        });
+        rewardAdButton.addEventListener('click', () => {
+            coins += 20;
+            updateCoins();
+            messageElement.textContent = 'Congratulations! You earned 20 coins from a reward ad!';
+        });
+
+        spinWheelButton.addEventListener('click', () => {
+            luckyWheelContainer.style.display = 'block';
+            drawWheel();
+            spinButton.disabled = false;
+        });
+
+        spinButton.addEventListener('click', spinWheel);
+        
+        closeLuckyWheelButton.addEventListener('click', () => {
+            luckyWheelContainer.style.display = 'none';
+        });
+        
+        init();
+        startTimer();
+    </script>
+</body>
+</html>
